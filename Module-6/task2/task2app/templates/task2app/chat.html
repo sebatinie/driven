@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Task 2 - Chat consumer</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+    #log { border: 1px solid #ccc; border-radius: 6px; height: 260px; overflow-y: auto; padding: .5rem; margin-bottom: .5rem; }
+    input { width: 75%; padding: .4rem; } button { padding: .4rem .8rem; }
+    small { color: #666; }
+  </style>
+</head>
+<body>
+  <h2>ChatConsumer demo</h2>
+  <p><small>Empty/whitespace messages get no reply. Text is trimmed and cut to 200 characters.</small></p>
+  <div id="log"></div>
+  <input id="msg" placeholder="Type a message and press Enter" autofocus>
+  <button id="send">Send</button>
+  <script>
+    const log = document.getElementById("log");
+    const input = document.getElementById("msg");
+    const scheme = location.protocol === "https:" ? "wss" : "ws";
+    const ws = new WebSocket(`${scheme}://${location.host}/ws/chat/`);
+    const add = (t) => { const d = document.createElement("div"); d.textContent = t; log.appendChild(d); log.scrollTop = log.scrollHeight; };
+    ws.onopen = () => add("[connected]");
+    ws.onclose = () => add("[disconnected]");
+    ws.onmessage = (e) => { const m = JSON.parse(e.data); add(`${m.user}: ${m.text}`); };
+    const send = () => { ws.send(JSON.stringify({ text: input.value })); input.value = ""; };
+    document.getElementById("send").onclick = send;
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
+  </script>
+</body>
+</html>

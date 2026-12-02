@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Task 6 - Order updates</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 2rem auto; padding: 0 1rem; }
+    .box { border: 1px solid #ccc; border-radius: 6px; padding: .75rem; margin-bottom: 1rem; }
+    .log { height: 120px; overflow-y: auto; font-family: monospace; font-size: .9rem; }
+    input, button { padding: .35rem .6rem; }
+  </style>
+</head>
+<body>
+  <h2>OrderConsumer demo</h2>
+  <p>Two listeners: order <b>7</b> and order <b>8</b>. Publish a status for an order id; only that listener should react.
+     Empty statuses are ignored.</p>
+
+  <div class="box"><b>Order 7</b><div class="log" id="log7"></div></div>
+  <div class="box"><b>Order 8</b><div class="log" id="log8"></div></div>
+
+  <div class="box">
+    Order id <input id="oid" size="3" value="7">
+    Status <input id="status" value="shipped">
+    <button id="go">Publish</button> <span id="result"></span>
+  </div>
+
+  <script>
+    const scheme = location.protocol === "https:" ? "wss" : "ws";
+    const listen = (id) => {
+      const log = document.getElementById("log" + id);
+      const ws = new WebSocket(`${scheme}://${location.host}/ws/orders/${id}/`);
+      ws.onmessage = (e) => { const d = document.createElement("div"); d.textContent = e.data; log.appendChild(d); };
+    };
+    listen(7); listen(8);
+    document.getElementById("go").onclick = async () => {
+      const body = { orderId: Number(document.getElementById("oid").value), status: document.getElementById("status").value };
+      const r = await fetch("/publish/", { method: "POST", body: JSON.stringify(body) });
+      document.getElementById("result").textContent = "published: " + (await r.json()).published;
+    };
+  </script>
+</body>
+</html>
