@@ -1,0 +1,59 @@
+from channels.generic.websocket import AsyncJsonWebsocketConsumer
+
+
+class OrderConsumer(AsyncJsonWebsocketConsumer):
+
+    async def connect(self):
+        self.order_id = self.scope["url_route"]["kwargs"]["order_id"]
+        self.group_name = f"order_{self.order_id}"
+
+        await self.channel_layer.group_add(
+            self.group_name,
+            self.channel_name
+        )
+        await self.accept()
+
+    async def disconnect(self, code):
+        await self.channel_layer.group_discard(
+            self.group_name,
+            self.channel_name
+        )
+
+    async def order_event(self, event):
+        status = event.get("status")
+
+        # Ignore updates with missing or empty status
+        if not status:
+            return
+
+        await self.send_json({
+            "type": "order.update",
+            "status": status
+        })
+
+    async def publish(self, payload):
+        status = payload.get("status")
+
+        # Ignore updates with missing or empty status
+        if not status:
+            return
+
+        group = f"order_{payload['order_id']}"
+
+        await self.channel_layer.group_send(
+            group,
+            {
+                "type": "order_event",
+                "status": status
+            }
+        )
+
+
+# await consumer.publish({
+#     "order_id": 7,
+#     "status": "shipped"
+# })
+
+# for {"order_id": 7, "status": ""}or
+# {"order_id": 7}
+# nothing is sent, because the update is ignored as required.
