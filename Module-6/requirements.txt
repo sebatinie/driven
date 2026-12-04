@@ -1,2 +1,0 @@
-Django>=4.2,<6.0
-channels[daphne]>=4.0,<5.0
