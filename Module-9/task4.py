@@ -49,7 +49,7 @@ def cancel_pending_order(order_id):
     with transaction.atomic():
         order = Order.objects.select_for_update().get(pk=order_id)
 
-        if order.status != "pending":
+        if order.status == "cancalled":
             return 0
 
         restored = 0

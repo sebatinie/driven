@@ -31,7 +31,6 @@ class Order(models.Model):
     class Meta:
         app_label = "shop"
 
-
 def order_totals(customer_id):
     return list(
         Order.objects.filter(customer_id=customer_id, status__in=["paid", "shipped"])
